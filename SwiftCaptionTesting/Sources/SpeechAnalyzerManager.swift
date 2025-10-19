@@ -99,7 +99,7 @@ class SpeechAnalyzerManager: ObservableObject {
             let transcriber = SpeechTranscriber(
                 locale: locale,
                 transcriptionOptions: [],
-                reportingOptions: [.fastResults],
+                reportingOptions: [.volatileResults],
                 attributeOptions: []
             )
 
@@ -160,7 +160,7 @@ class SpeechAnalyzerManager: ObservableObject {
             var frameCounter: Int64 = 0
 
             // Install tap on input node to capture audio
-            inputNode.installTap(onBus: 0, bufferSize: 4096, format: hardwareFormat) { [weak self] buffer, _ in
+            inputNode.installTap(onBus: 0, bufferSize: 2048, format: hardwareFormat) { [weak self] buffer, _ in
                 guard let self = self else { return }
 
                 let outputBuffer: AVAudioPCMBuffer
@@ -247,7 +247,10 @@ class SpeechAnalyzerManager: ObservableObject {
         // Get the transcribed text as AttributedString
         let attributedText = result.text
         let text = String(attributedText.characters)
-
+        
+//        let timeCheck = (result.resultsFinalizationTime.isValid && result.resultsFinalizationTime.isPositiveInfinity) ? "Finalized at: \(result.resultsFinalizationTime)" : "Not finalized yet."
+//        print("Transcription result: \(text) - \(timeCheck)")
+        
         // Skip empty results
         guard !text.isEmpty else { return }
 
