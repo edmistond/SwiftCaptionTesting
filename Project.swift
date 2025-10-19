@@ -8,7 +8,10 @@ let project = Project(
             destinations: .macOS,
             product: .app,
             bundleId: "dev.tuist.SwiftCaptionTesting",
-            infoPlist: .default,
+            infoPlist: .extendingDefault(with: [
+                "NSMicrophoneUsageDescription": "This app needs access to the microphone to provide real-time speech transcription.",
+                "NSSpeechRecognitionUsageDescription": "This app uses speech recognition to transcribe audio in real-time.",
+            ]),
             buildableFolders: [
                 "SwiftCaptionTesting/Sources",
                 "SwiftCaptionTesting/Resources",
