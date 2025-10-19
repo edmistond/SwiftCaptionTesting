@@ -68,7 +68,8 @@ public struct ContentView: View {
                                     .frame(width: 60, alignment: .leading)
 
                                 Text(segment.text)
-                                    .font(.body)
+                                    .font(.system(size: 18, weight: .medium, design: .default)  )
+                                    .foregroundColor(segment.isFinalized ? .primary : .blue)
                             }
                             .id(segment.id)
                             .padding(.horizontal)

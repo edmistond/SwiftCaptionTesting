@@ -12,6 +12,7 @@ class SpeechAnalyzerManager: ObservableObject {
     private var audioEngine: AVAudioEngine?
     private var inputContinuation: AsyncStream<AnalyzerInput>.Continuation?
     private var analysisTask: Task<Void, Never>?
+    private var lastFinalizationTime: CMTime = .zero
 
     enum AuthStatus {
         case notDetermined
@@ -22,9 +23,10 @@ class SpeechAnalyzerManager: ObservableObject {
 
     struct TranscriptSegment: Identifiable {
         let id = UUID()
-        let text: String
+        var text: String
         let timestamp: Date
         let range: CMTimeRange
+        var isFinalized: Bool
     }
 
     init() {
@@ -99,7 +101,7 @@ class SpeechAnalyzerManager: ObservableObject {
             let transcriber = SpeechTranscriber(
                 locale: locale,
                 transcriptionOptions: [],
-                reportingOptions: [.volatileResults],
+                reportingOptions: [.volatileResults, .fastResults],
                 attributeOptions: []
             )
 
@@ -136,8 +138,9 @@ class SpeechAnalyzerManager: ObservableObject {
 
             print("Hardware format: \(hardwareFormat)")
 
-            // Clear previous transcripts
+            // Clear previous transcripts and reset finalization tracking
             transcriptSegments.removeAll()
+            lastFinalizationTime = .zero
             isRecording = true
             errorMessage = nil
 
@@ -160,7 +163,9 @@ class SpeechAnalyzerManager: ObservableObject {
             var frameCounter: Int64 = 0
 
             // Install tap on input node to capture audio
-            inputNode.installTap(onBus: 0, bufferSize: 2048, format: hardwareFormat) { [weak self] buffer, _ in
+            // Smaller buffer size = more frequent updates (256 frames ≈ 5ms at 48kHz)
+            // Trade-off: smaller buffers mean more CPU overhead but faster transcription updates
+            inputNode.installTap(onBus: 0, bufferSize: 768, format: hardwareFormat) { [weak self] buffer, _ in
                 guard let self = self else { return }
 
                 let outputBuffer: AVAudioPCMBuffer
@@ -247,19 +252,50 @@ class SpeechAnalyzerManager: ObservableObject {
         // Get the transcribed text as AttributedString
         let attributedText = result.text
         let text = String(attributedText.characters)
-        
-//        let timeCheck = (result.resultsFinalizationTime.isValid && result.resultsFinalizationTime.isPositiveInfinity) ? "Finalized at: \(result.resultsFinalizationTime)" : "Not finalized yet."
-//        print("Transcription result: \(text) - \(timeCheck)")
-        
+
         // Skip empty results
         guard !text.isEmpty else { return }
 
-        // Add or update transcript segment
-        let segment = TranscriptSegment(
-            text: text,
-            timestamp: Date(),
-            range: result.range
-        )
-        transcriptSegments.append(segment)
+        // Check if the finalization time has changed (watermark advanced)
+        let currentFinalizationTime = result.resultsFinalizationTime
+        let finalizationChanged = currentFinalizationTime != lastFinalizationTime
+
+        if finalizationChanged {
+            // A segment has been finalized - mark the last segment as finalized
+            if !transcriptSegments.isEmpty {
+                let lastIndex = transcriptSegments.count - 1
+                transcriptSegments[lastIndex].isFinalized = true
+            }
+
+            // Update the watermark
+            lastFinalizationTime = currentFinalizationTime
+
+            // Add the new volatile segment
+            let segment = TranscriptSegment(
+                text: text,
+                timestamp: Date(),
+                range: result.range,
+                isFinalized: false
+            )
+            transcriptSegments.append(segment)
+        } else {
+            // Still working on the same segment - update in place
+            if !transcriptSegments.isEmpty {
+                let lastIndex = transcriptSegments.count - 1
+                // Only update if the last segment is not yet finalized
+                if !transcriptSegments[lastIndex].isFinalized {
+                    transcriptSegments[lastIndex].text = text
+                }
+            } else {
+                // First segment ever - add it
+                let segment = TranscriptSegment(
+                    text: text,
+                    timestamp: Date(),
+                    range: result.range,
+                    isFinalized: false
+                )
+                transcriptSegments.append(segment)
+            }
+        }
     }
 }
