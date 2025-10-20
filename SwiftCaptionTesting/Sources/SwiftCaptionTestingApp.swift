@@ -6,5 +6,6 @@ struct SwiftCaptionTestingApp: App {
         WindowGroup {
             ContentView()
         }
+        .windowStyle(HiddenTitleBarWindowStyle())
     }
 }

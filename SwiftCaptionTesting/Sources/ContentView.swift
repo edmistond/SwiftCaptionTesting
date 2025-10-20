@@ -6,12 +6,7 @@ public struct ContentView: View {
     public init() {}
 
     public var body: some View {
-        VStack(spacing: 20) {
-            // Header
-            Text("Real-time Speech Transcription")
-                .font(.title)
-                .padding(.top)
-
+        VStack {
             // Authorization status
             if speechManager.authorizationStatus != .authorized {
                 VStack {
@@ -25,14 +20,12 @@ public struct ContentView: View {
                     }
                     .buttonStyle(.borderedProminent)
                 }
-                .padding()
             }
 
             // Error message
             if let error = speechManager.errorMessage {
                 Text("Error: \(error)")
                     .foregroundColor(.red)
-                    .padding()
             }
 
             // Start/Stop button
@@ -70,18 +63,18 @@ public struct ContentView: View {
                                 Text(segment.text)
                                     .font(.system(size: 18, weight: .medium, design: .default)  )
                                     .foregroundColor(segment.isFinalized ? .primary : .blue)
+                                    .selectionDisabled(false)
                             }
                             .id(segment.id)
-                            .padding(.horizontal)
+                            .padding(.horizontal, 5)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(maxHeight: .infinity)
                 .background(Color(nsColor: .textBackgroundColor))
-                .cornerRadius(8)
-                .padding()
-                .onChange(of: speechManager.transcriptSegments.count) { _ in
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .onChange(of: speechManager.transcriptSegments.count) {
                     // Auto-scroll to the latest segment
                     if let lastSegment = speechManager.transcriptSegments.last {
                         withAnimation {

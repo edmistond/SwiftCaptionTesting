@@ -6,6 +6,16 @@ A proof-of-concept macOS application for real-time speech transcription using th
 
 **This is a proof-of-concept application, NOT intended for production use.**
 
+## Known Issues
+
+- [ ] Speech assets are not automatically downloaded when not present. Enabling Apple's Live Captions should acquire them, in the meantime. [Details](https://developer.apple.com/documentation/speech/assetinventory)
+- [ ] There's some duplication of finalized (black) vs volatile (blue) transcript segments. I haven't worked out if this is a bug in my code, or a quirk of the speech analyzer service. You may see the volatile results duplicating the most recent finalized result briefly, particularly toward the end of a sentence segment.
+- [ ] This application is _nearly_ (but not quite) as accurate as Apple's built in live transcription. The differences are very small and I think most of them stem from tweaks/minor differences in how Apple is buffering the audio vs how this application does it.
+
+## Why does this exist?
+
+
+
 ## Requirements
 
 - **macOS 26 Tahoe or newer**
