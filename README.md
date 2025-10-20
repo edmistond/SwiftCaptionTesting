@@ -11,10 +11,11 @@ A proof-of-concept macOS application for real-time speech transcription using th
 - [ ] Speech assets are not automatically downloaded when not present. Enabling Apple's Live Captions should acquire them, in the meantime. [Details](https://developer.apple.com/documentation/speech/assetinventory)
 - [ ] There's some duplication of finalized (black) vs volatile (blue) transcript segments. I haven't worked out if this is a bug in my code, or a quirk of the speech analyzer service. You may see the volatile results duplicating the most recent finalized result briefly, particularly toward the end of a sentence segment.
 - [ ] This application is _nearly_ (but not quite) as accurate as Apple's built in live transcription. The differences are very small and I think most of them stem from tweaks/minor differences in how Apple is buffering the audio vs how this application does it.
+- [ ] It's not an issue with _this application_ specifically, but there are known macOS Tahoe audio loss bugs which related to audio routing and virtual devices. Rogue Amoeba has [a good writeup of the problem](https://rogueamoeba.com/support/knowledgebase/?showArticle=Troubleshooting-MacOS-26-Tahoe&product=Loopback) on their support site.
 
 ## Why does this exist?
 
-
+It solves a [specific problem that I have](https://davidedmiston.com/post/2024/apple-captions-revisited/#:~:text=day%2C%20blissfully%20unencumbered.-,The%20(legally%3F)%20ugly,-Still%20with%20me), which is that Apple's own Live Captioning forcibly blanks itself out when the system audio or screen are being shared. This is immensely frustrating if you're on a video call and trying to show someone something on your screen.
 
 ## Requirements
 
